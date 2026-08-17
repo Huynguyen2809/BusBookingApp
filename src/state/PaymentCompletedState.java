@@ -1,16 +1,15 @@
 package state;
 
-import App.BusBookingApp;
-import javax.swing.*;
+import controller.BookingController;
 
 public class PaymentCompletedState implements BookingState {
     @Override
-    public void searchTrip(BusBookingApp app) {
-        JOptionPane.showMessageDialog(app, "Vé đã được thanh toán, vui lòng làm mới để đặt vé mới!");
+    public void searchTrip(BookingController controller) {
+        // Do nothing or show message
     }
 
     @Override
-    public void processPayment(BusBookingApp app) {
-        JOptionPane.showMessageDialog(app, "Vé đã được thanh toán!");
+    public void processPayment(BookingController controller) {
+        // Do nothing or show message
     }
 }

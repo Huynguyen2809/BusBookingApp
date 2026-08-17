@@ -1,8 +1,8 @@
 package state;
 
-import App.BusBookingApp;
+import controller.BookingController;
 
 public interface BookingState {
-    void searchTrip(BusBookingApp app);
-    void processPayment(BusBookingApp app);
+    void searchTrip(BookingController controller);
+    void processPayment(BookingController controller);
 }

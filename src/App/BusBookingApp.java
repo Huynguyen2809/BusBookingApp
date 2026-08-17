@@ -1,17 +1,7 @@
 package App;
 
-import builder.Ticket;
-import decorator.BaseTicketPrice;
-import decorator.StudentDiscount;
-import decorator.TicketPrice;
-import decorator.VIPDiscount;
-import factory.PaymentFactory;
-import factory.PaymentMethod;
-import model.Trip;
-import state.BookingState;
-import state.InitialState;
-import state.TripSelectedState;
-import state.PaymentCompletedState;
+import controller.BookingController;
+import model.PaymentType;
 
 import javax.swing.*;
 import java.awt.*;
@@ -19,9 +9,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
-import java.util.stream.Collectors;
 
 public class BusBookingApp extends JFrame {
     private JTextField nameField, phoneField, discountCodeField;
@@ -31,20 +19,15 @@ public class BusBookingApp extends JFrame {
     private JList<String> tripList;
     private DefaultListModel<String> tripListModel;
     private JTextArea bookedTicketsArea;
-    private BookingState currentState;
-    private List<Trip> availableTrips; // Danh sách các chuyến xe mặc định
+    private BookingController controller;
 
     public BusBookingApp() {
-        currentState = new InitialState();
         setTitle("Bus Booking App");
         setSize(1150, 600);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
         setLocation(100, 100);
         setLayout(new BorderLayout(10, 10));
-
-        // Khởi tạo danh sách chuyến xe mặc định
-        initializeTrips();
 
         Font largeFont = new Font("Arial", Font.PLAIN, 16);
 
@@ -175,12 +158,12 @@ public class BusBookingApp extends JFrame {
         JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 5));
         searchButton = new JButton("Tìm chuyến xe");
         searchButton.setFont(largeFont);
-        searchButton.addActionListener(e -> currentState.searchTrip(this));
+        searchButton.addActionListener(e -> controller.searchTripClicked());
         buttonPanel.add(searchButton);
 
         clearButton = new JButton("Làm mới");
         clearButton.setFont(largeFont);
-        clearButton.addActionListener(e -> clearForm());
+        clearButton.addActionListener(e -> controller.clearForm());
         buttonPanel.add(clearButton);
 
         gbc.gridy = 9;
@@ -255,7 +238,7 @@ public class BusBookingApp extends JFrame {
         gbcPayment.gridy = 6;
         payButton = new JButton("Thanh toán");
         payButton.setFont(largeFont);
-        payButton.addActionListener(e -> currentState.processPayment(this));
+        payButton.addActionListener(e -> controller.processPaymentClicked());
         paymentPanel.add(payButton, gbcPayment);
 
         gbcMiddle.gridx = 0;
@@ -276,31 +259,9 @@ public class BusBookingApp extends JFrame {
 
         add(headerPanel, BorderLayout.NORTH);
         add(mainPanel, BorderLayout.CENTER);
-    }
 
-    private void initializeTrips() {
-        availableTrips = new ArrayList<>();
-        // Dữ liệu mặc định cho các chuyến xe
-        availableTrips.add(new Trip("Xe 01", "Ghế ngồi", 20, "Bến xe Miền Đông", "Địa đạo Củ Chi", 200000, "06:00",
-                "08:00", "10:00"));
-        availableTrips.add(new Trip("Xe 02", "Ghế ngồi", 15, "Bến xe Miền Đông", "Phố đi bộ Nguyễn Huệ", 180000,
-                "08:00", "12:00", "16:00"));
-        availableTrips.add(new Trip("Xe 03", "Giường nằm", 10, "Bến xe Miền Tây", "Làng hoa Sa Đéc", 300000, "06:00",
-                "14:00", "18:00"));
-        availableTrips.add(new Trip("Xe 04", "Giường nằm", 12, "Bến xe Miền Tây", "Vườn quốc gia Nam Cát Tiên", 350000,
-                "10:00", "16:00", "22:00"));
-        availableTrips.add(new Trip("Xe 05", "Limousine", 8, "Bến xe An Sương", "Khu du lịch Thủy Châu", 400000,
-                "08:00", "12:00", "18:00"));
-        availableTrips.add(new Trip("Xe 06", "Limousine", 6, "Bến xe An Sương", "Dinh Độc Lập", 380000, "06:00",
-                "14:00", "22:00"));
-    }
-
-    public void setState(BookingState state) {
-        this.currentState = state;
-    }
-
-    private boolean isValidPhoneNumber(String phone) {
-        return phone.matches("0\\d{9}");
+        // Khởi tạo Controller sau khi giao diện đã tạo xong
+        this.controller = new BookingController(this);
     }
 
     private String[] getAvailableDates() {
@@ -336,117 +297,74 @@ public class BusBookingApp extends JFrame {
         return allTimes;
     }
 
-    public void searchTrip() {
-        String busType = (String) busTypeCombo.getSelectedItem();
-        String quantity = (String) ticketQuantityCombo.getSelectedItem();
-        String departure = (String) departureCombo.getSelectedItem();
-        String destination = (String) destinationCombo.getSelectedItem();
-        String selectedTime = (String) timeCombo.getSelectedItem();
-        String selectedDate = (String) dateCombo.getSelectedItem();
+    // --- GETTERS & UI MANIPULATION METHODS FOR CONTROLLER ---
+    
+    public String getBusType() {
+        return (String) busTypeCombo.getSelectedItem();
+    }
 
-        if (departure.equals(destination)) {
-            JOptionPane.showMessageDialog(this, "Điểm đi và điểm đến không được trùng nhau!");
-            return;
-        }
+    public String getTicketQuantity() {
+        return (String) ticketQuantityCombo.getSelectedItem();
+    }
 
-        if (selectedTime.equals("Hết khung giờ hôm nay")) {
-            JOptionPane.showMessageDialog(this, "Không còn khung giờ khả dụng hôm nay! Vui lòng chọn ngày khác.");
-            return;
-        }
+    public String getDeparture() {
+        return (String) departureCombo.getSelectedItem();
+    }
 
+    public String getDestination() {
+        return (String) destinationCombo.getSelectedItem();
+    }
+
+    public String getSelectedTime() {
+        return (String) timeCombo.getSelectedItem();
+    }
+
+    public String getSelectedDate() {
+        return (String) dateCombo.getSelectedItem();
+    }
+
+    public String getCustomerName() {
+        return nameField.getText().trim();
+    }
+
+    public String getCustomerPhone() {
+        return phoneField.getText().trim();
+    }
+
+    public String getDiscountCode() {
+        return discountCodeField.getText().trim();
+    }
+
+    public String getSelectedTrip() {
+        return tripList.getSelectedValue();
+    }
+
+    public PaymentType getSelectedPaymentType() {
+        if (momoRadio.isSelected()) return PaymentType.MOMO;
+        if (zaloRadio.isSelected()) return PaymentType.ZALOPAY;
+        if (vnPayRadio.isSelected()) return PaymentType.VNPAY;
+        if (bankRadio.isSelected()) return PaymentType.BANK;
+        if (cashRadio.isSelected()) return PaymentType.CASH;
+        return null;
+    }
+
+    public void clearTripsList() {
         tripListModel.clear();
-
-        // Lọc danh sách chuyến xe dựa trên tiêu chí
-        List<Trip> filteredTrips = availableTrips.stream()
-                .filter(trip -> trip.getBusType().equals(busType))
-                .filter(trip -> trip.getDeparture().equals(departure))
-                .filter(trip -> trip.getDestination().equals(destination))
-                .filter(trip -> Arrays.asList(trip.getTimes()).contains(selectedTime))
-                .filter(trip -> trip.getAvailableSeats() >= Integer.parseInt(quantity))
-                .collect(Collectors.toList());
-
-        if (filteredTrips.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Không tìm thấy chuyến xe phù hợp!");
-            return;
-        }
-
-        for (Trip trip : filteredTrips) {
-            tripListModel.addElement(String.format("%s - %s - %s - %s - còn %d ghế - %d VND",
-                    trip.getBusNumber(), trip.getBusType(), trip.getDeparture(), trip.getDestination(),
-                    trip.getAvailableSeats(), trip.getPrice()));
-        }
-
-        JOptionPane.showMessageDialog(this, "Đã tìm thấy các chuyến xe!");
     }
 
-    public void processPayment() {
-        String name = nameField.getText().trim();
-        String phone = phoneField.getText().trim();
-        String discountCode = discountCodeField.getText().trim().toLowerCase();
-        String selectedTrip = tripList.getSelectedValue();
-
-        if (name.isEmpty() || phone.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Vui lòng nhập đầy đủ họ tên và số điện thoại!");
-            return;
-        }
-
-        if (!isValidPhoneNumber(phone)) {
-            JOptionPane.showMessageDialog(this, "Số điện thoại phải bắt đầu bằng 0 và có đúng 10 chữ số!");
-            return;
-        }
-
-        if (selectedTrip == null) {
-            JOptionPane.showMessageDialog(this, "Vui lòng chọn một chuyến xe!");
-            return;
-        }
-
-        String paymentType = momoRadio.isSelected() ? "Momo"
-                : zaloRadio.isSelected() ? "Zalopay"
-                        : vnPayRadio.isSelected() ? "Vnpay"
-                                : bankRadio.isSelected() ? "Bank" : cashRadio.isSelected() ? "Cash" : null;
-        if (paymentType == null) {
-            JOptionPane.showMessageDialog(this, "Vui lòng chọn một phương thức thanh toán!");
-            return;
-        }
-
-        PaymentMethod paymentMethod = PaymentFactory.createPaymentMethod(paymentType);
-
-        String[] tripInfo = selectedTrip.split(" - ");
-        double basePrice = Double.parseDouble(tripInfo[5].split(" ")[0]); // Lấy giá từ danh sách hiển thị
-        TicketPrice ticketPrice = new BaseTicketPrice(basePrice);
-        String discountDescription;
-
-        if (discountCode.equals("toilasinhvien")) {
-            ticketPrice = new StudentDiscount(ticketPrice);
-            discountDescription = ticketPrice.getDescription();
-        } else if (discountCode.equals("khachhangvip")) {
-            ticketPrice = new VIPDiscount(ticketPrice);
-            discountDescription = ticketPrice.getDescription();
-        } else {
-            discountDescription = "Không có";
-        }
-
-        double finalPrice = ticketPrice.getPrice();
-
-        Ticket ticket = new Ticket.TicketBuilder()
-                .setName(name)
-                .setPhone(phone)
-                .setDeparture((String) departureCombo.getSelectedItem())
-                .setDestination((String) destinationCombo.getSelectedItem())
-                .setDate((String) dateCombo.getSelectedItem())
-                .setTime((String) timeCombo.getSelectedItem())
-                .setBusType((String) busTypeCombo.getSelectedItem())
-                .setQuantity(Integer.parseInt((String) ticketQuantityCombo.getSelectedItem()))
-                .setPrice(finalPrice)
-                .setPaymentMethod(paymentMethod.processPayment(finalPrice))
-                .setDiscountCode(discountDescription)
-                .build();
-
-        bookedTicketsArea.append(ticket.getInfo());
-        JOptionPane.showMessageDialog(this, String.format("Thanh toán thành công!\nGiá cuối: %f VND", finalPrice));
+    public void addTripToList(String tripInfo) {
+        tripListModel.addElement(tripInfo);
     }
 
-    private void clearForm() {
+    public void showMessage(String message) {
+        JOptionPane.showMessageDialog(this, message);
+    }
+
+    public void addBookedTicket(String ticketInfo) {
+        bookedTicketsArea.append(ticketInfo);
+    }
+
+    public void resetForm() {
         nameField.setText("");
         phoneField.setText("");
         discountCodeField.setText("");
@@ -459,13 +377,22 @@ public class BusBookingApp extends JFrame {
         }
         busTypeCombo.setSelectedIndex(0);
         ticketQuantityCombo.setSelectedIndex(0);
+        
         momoRadio.setSelected(false);
         zaloRadio.setSelected(false);
         vnPayRadio.setSelected(false);
         bankRadio.setSelected(false);
         cashRadio.setSelected(false);
+        
+        // This is needed to visually clear radio buttons grouping
+        ButtonGroup group = new ButtonGroup();
+        group.add(momoRadio);
+        group.add(zaloRadio);
+        group.add(vnPayRadio);
+        group.add(bankRadio);
+        group.add(cashRadio);
+        group.clearSelection();
+
         tripListModel.clear();
-        currentState = new InitialState();
-        JOptionPane.showMessageDialog(this, "Đã làm mới !");
     }
 }

@@ -1,32 +1,56 @@
 [
   {
-    "id": "TRIP01",
+    "busNumber": "Xe 01",
     "busType": "Ghế ngồi",
+    "availableSeats": 20,
     "departure": "Bến xe Miền Đông",
     "destination": "Địa đạo Củ Chi",
-    "date": "21/07/2025",
-    "time": "06:00",
     "price": 200000,
-    "availableSeats": 20
+    "times": ["06:00", "08:00", "10:00"]
   },
   {
-    "id": "TRIP02",
+    "busNumber": "Xe 02",
+    "busType": "Ghế ngồi",
+    "availableSeats": 15,
+    "departure": "Bến xe Miền Đông",
+    "destination": "Phố đi bộ Nguyễn Huệ",
+    "price": 180000,
+    "times": ["08:00", "12:00", "16:00"]
+  },
+  {
+    "busNumber": "Xe 03",
     "busType": "Giường nằm",
+    "availableSeats": 10,
     "departure": "Bến xe Miền Tây",
     "destination": "Làng hoa Sa Đéc",
-    "date": "21/07/2025",
-    "time": "08:00",
     "price": 300000,
-    "availableSeats": 15
+    "times": ["06:00", "14:00", "18:00"]
   },
   {
-    "id": "TRIP03",
+    "busNumber": "Xe 04",
+    "busType": "Giường nằm",
+    "availableSeats": 12,
+    "departure": "Bến xe Miền Tây",
+    "destination": "Vườn quốc gia Nam Cát Tiên",
+    "price": 350000,
+    "times": ["10:00", "16:00", "22:00"]
+  },
+  {
+    "busNumber": "Xe 05",
     "busType": "Limousine",
+    "availableSeats": 8,
     "departure": "Bến xe An Sương",
-    "destination": "Phố đi bộ Nguyễn Huệ",
-    "date": "22/07/2025",
-    "time": "10:00",
+    "destination": "Khu du lịch Thủy Châu",
     "price": 400000,
-    "availableSeats": 10
+    "times": ["08:00", "12:00", "18:00"]
+  },
+  {
+    "busNumber": "Xe 06",
+    "busType": "Limousine",
+    "availableSeats": 6,
+    "departure": "Bến xe An Sương",
+    "destination": "Dinh Độc Lập",
+    "price": 380000,
+    "times": ["06:00", "14:00", "22:00"]
   }
 ]
